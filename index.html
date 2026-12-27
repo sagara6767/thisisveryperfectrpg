@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#18251c">
+  <title>이것은 매우 완벽한 rpg</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game" aria-label="이것은 매우 완벽한 rpg 게임">
+    <canvas id="screen" aria-label="픽셀 아트 RPG 게임 화면"></canvas>
+    <section class="menu-screen" id="menu-screen" aria-label="메인 메뉴">
+      <div class="menu-card menu-view" id="main-menu-view">
+        <small>PIXEL ACTION RPG</small><h1>이것은 매우 완벽한 rpg</h1><p>모험을 시작하라</p><div id="menu-notice" class="menu-notice" aria-live="polite"></div>
+        <button id="play-button">플레이</button>
+      </div>
+      <div class="menu-card menu-view" id="world-choice-view" hidden>
+        <small>WORLD SELECT</small><h2>모험을 시작한다</h2><p>세계 안에서 O를 눌러 저장할 수 있다.</p>
+        <button id="new-world-button">새로운 세계</button>
+        <button id="load-world-button">불러오기</button>
+        <button class="menu-back" id="back-to-title">뒤로</button>
+      </div>
+      <div class="menu-card menu-view" id="load-world-view" hidden>
+        <small>SAVED WORLDS</small><h2>불러올 세계 선택</h2>
+        <div id="world-list" class="world-list"></div>
+        <div class="world-file-actions"><button id="import-world-button">컴퓨터에서 세계 파일 불러오기</button><input id="import-world-file" type="file" accept=".json,application/json" hidden></div>
+        <button class="menu-back" id="back-to-world-choice">뒤로</button>
+      </div>
+    </section>
+    <div class="hud" aria-live="polite">
+      <div class="status">
+        <div class="health" aria-label="체력"><span>HP</span><div class="health-track"><i id="health-fill"></i></div><b id="health-value">100 / 100</b></div>
+        <div class="potion-cooldown"><span>물약</span><div class="cooldown-track"><i id="potion-fill"></i></div><b id="potion-value">준비</b></div>
+        <div class="experience"><span>LV <b id="level-value">1</b></span><div class="xp-track"><i id="xp-fill"></i></div><b id="xp-value">0</b></div>
+        <div class="currency"><span>GOLD</span><b id="gold-value">25</b></div>
+      </div>
+      <div class="quest"><span class="quest-mark">◆</span><span id="quest">숲길을 따라간다</span></div>
+    </div>
+    <div class="toast" id="toast" aria-live="polite"></div>
+    <section class="panel shop-panel" id="shop-panel" aria-label="마을 상점" hidden>
+      <header><div><small>VILLAGE MARKET</small><h2>마을 상점</h2></div><button class="panel-close" id="close-shop" aria-label="상점 닫기">×</button></header>
+      <div class="shop-balance">보유 골드 <b id="shop-gold">25</b> G</div>
+      <div class="shop-tabs"><button id="shop-buy-tab" class="active">구매</button><button id="shop-sell-tab">판매</button></div>
+      <div class="shop-list" id="shop-list"></div>
+      <p class="shop-note" id="shop-note">던전 전리품은 등급이 높을수록 비싸게 팔립니다.</p>
+    </section>
+    <section class="panel inventory-panel" id="inventory-panel" aria-label="인벤토리" hidden>
+      <header><div><small>FIELD PACK</small><h2>인벤토리</h2></div><button class="panel-close" id="close-inventory" aria-label="인벤토리 닫기">×</button></header>
+      <div class="gear-slots"><div>무기 <b id="equipped-weapon">없음</b></div><div>방어구 <b id="equipped-armor">없음</b></div><div>SKILL <b id="equipped-skill">없음</b></div></div>
+      <div class="inventory-grid" id="inventory-grid"></div>
+      <footer><span id="inventory-hint">장비·스킬 클릭 장착 · 스킬 Q 사용</span><div><button id="stats-open">능력치</button><button id="place-anvil">모루 꺼내기</button></div></footer>
+    </section>
+    <section class="panel stats-panel" id="stats-panel" aria-label="능력치" hidden>
+      <header><div><small>CHARACTER</small><h2>능력치</h2></div><button class="panel-close" id="close-stats" aria-label="능력치 닫기">×</button></header>
+      <div class="stat-row"><span>최대 체력</span><b id="stats-health">100</b></div>
+      <div class="stat-row"><span>현재 경험치</span><b id="stats-xp">0</b></div>
+      <p class="stat-note">경험치를 사용해 최대 체력을 20 올린다. 체력도 함께 회복된다.</p>
+      <button class="upgrade-button" id="upgrade-health">체력 +20</button>
+    </section>
+    <section class="panel forge-panel" id="forge-panel" aria-label="모루 강화" hidden>
+      <header><div><small>BLACKSMITH</small><h2>모루 강화</h2></div><button class="panel-close" id="close-forge" aria-label="강화창 닫기">×</button></header>
+      <div class="forge-weapon-list" id="forge-weapon-list"></div>
+      <div id="forge-upgrade-view">
+      <div class="forge-slot" id="forge-slot">인벤토리의 무기를 클릭해 올리세요</div>
+      <div class="forge-info" id="forge-info">인벤토리에서 강화할 무기를 선택하세요.</div>
+      <div class="forge-cost" id="forge-cost">강화에는 경험치가 필요합니다</div>
+      <button class="upgrade-button" id="upgrade-button" disabled>강화</button>
+      </div>
+      <button id="forge-fusion-open" class="fusion-open" hidden>&#xC911;&#xBCF5;&#x0020;&#xC7A5;&#xBE44;&#x0020;&#xD569;&#xC131;</button>
+      <div id="forge-fusion-view" hidden>
+        <p class="fusion-note">&#xAC19;&#xC740;&#x0020;&#xC774;&#xB984;&#x00B7;&#xC885;&#xB958;&#x00B7;&#xB4F1;&#xAE09;&#xC758;&#x0020;&#xC7A5;&#xBE44;&#x0020;&#x0032;&#xAC1C;&#xB97C;&#x0020;&#xD569;&#xCCD0;&#x0020;&#xB2E4;&#xC74C;&#x0020;&#xB4F1;&#xAE09;&#xC758;&#x0020;&#xBB34;&#xC791;&#xC704;&#x0020;&#xC7A5;&#xBE44;&#x0020;&#x0031;&#xAC1C;&#xB97C;&#x0020;&#xB9CC;&#xB4ED;&#xB2C8;&#xB2E4;&#x002E;</p>
+        <label class="fusion-select">&#xAE30;&#xC900;&#x0020;&#xC7A5;&#xBE44;<select id="fusion-base"></select></label>
+        <label class="fusion-select">&#xC7AC;&#xB8CC;&#x0020;&#xC7A5;&#xBE44;<select id="fusion-copy"></select></label>
+        <div id="fusion-info" class="forge-info"></div>
+        <button id="fusion-button" class="upgrade-button" disabled>&#xC7A5;&#xBE44;&#x0020;&#xD569;&#xC131;</button>
+        <button id="fusion-back" class="menu-back">&#xAC15;&#xD654;&#x0020;&#xD654;&#xBA74;&#xC73C;&#xB85C;</button>
+      </div>
+    </section>
+    <section class="panel stage-panel" id="stage-panel" aria-label="스테이지 지도" hidden>
+      <header><div><small>FOREST LODGE</small><h2>던전 지도</h2></div><button class="panel-close" id="close-stage-map" aria-label="지도 닫기">×</button></header>
+      <p class="map-note">이전 단계를 완료하면 다음 길이 열린다.</p>
+      <div class="stage-map" id="stage-map"></div>
+    </section>
+    <section class="panel result-panel" id="stage-clear-panel" aria-label="스테이지 완료" hidden>
+      <small>STAGE CLEAR</small><h2>숲 던전 정복</h2><p>파멸의 검사를 쓰러뜨렸다.</p>
+      <button id="return-lobby">로비로 돌아가기</button>
+    </section>
+    <section class="panel result-panel" id="game-over-panel" aria-label="쓰러짐" hidden>
+      <small>DEFEAT</small><h2>쓰러졌다</h2><p>숲 던전을 다시 도전할 수 있다.</p>
+      <button id="retry-stage">다시 도전</button>
+    </section>
+    <div class="boss-hud" id="boss-hud" hidden><b>파멸의 검사</b><div><i id="boss-health-fill"></i></div></div>
+    <div class="controls" aria-hidden="true"><span>이동 <b>W A S D</b></span><i></i><span>공격 / 활 <b>클릭 / T</b></span><i></i><span>대쉬 <b>SPACE</b></span><i></i><span>스킬 <b>Q</b></span><i></i><span>물약 <b>E</b></span><i></i><span>상호작용 <b>F</b></span><i></i><span>저장 <b>O</b></span><i></i><span>메뉴 <b>M</b></span><i></i><span>가방 <b>I</b></span></div>
+    <div class="mobile-controls" aria-label="터치 조작">
+      <div class="dpad"><button data-key="ArrowUp" class="up" aria-label="위로">▲</button><button data-key="ArrowLeft" class="left" aria-label="왼쪽">◀</button><button data-key="ArrowDown" class="down" aria-label="아래로">▼</button><button data-key="ArrowRight" class="right" aria-label="오른쪽">▶</button></div>
+      <button id="skill-button" class="skill-button" aria-label="스킬">Q</button>
+      <button id="sword" class="sword" aria-label="공격">⚔</button>
+      <button id="dash-button" class="dash-button" aria-label="대쉬 (Space)">⇢</button>
+      <button id="interact-button" class="interact-button" aria-label="상호작용 (F)">F</button>
+      <button id="potion-button" class="potion" aria-label="물약 (E)">E</button>
+    </div>
+    <button id="pause-button" class="pause-button" aria-label="Pause (Esc)" title="Pause / Esc">&#x2161;</button>
+    <section id="pause-screen" class="pause-screen" hidden aria-label="Paused">
+      <div class="pause-card"><small>GAME PAUSED</small><h2>&#xC77C;&#xC2DC;&#xC815;&#xC9C0;</h2>
+        <button id="resume-button">&#xACC4;&#xC18D;&#xD558;&#xAE30;</button>
+        <button id="pause-menu-button">&#xBA54;&#xC778;&#x0020;&#xBA54;&#xB274;</button>
+      </div>
+    </section>
+    <button id="main-menu-button" class="main-menu-button" aria-label="메인 메뉴로 돌아가기">메뉴</button>
+    <button id="bag-button" class="bag-button" aria-label="인벤토리 열기">▤</button>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
